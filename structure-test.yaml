@@ -1,0 +1,21 @@
+schemaVersion: '2.0.0'
+
+fileExistenceTests:
+  - name: tg2
+    path: /app/tg2
+    shouldExist: true
+    isExecutableBy: any
+
+commandTests:
+  # tg2 has no --version: -h prints the usage and exits 255. It also fails if
+  # a shared library is missing from the slim runtime image.
+  - name: tg2-runs
+    command: /app/tg2
+    args:
+      - -h
+    exitCode: 255
+    expectedOutput:
+      - 'Time Code Generation - IRIG-B or WWV'
+
+metadataTest:
+  entrypoint: ['/app/tg2']

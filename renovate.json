@@ -5,21 +5,28 @@
     ":label(dependencies)",
     ":semanticCommitType(bump)"
   ],
+  "platformAutomerge": false,
   "packageRules": [
-    {
-      "description": "Pin docker image digests",
-      "matchCategories": ["docker"],
-      "pinDigests": true
-    },
     {
       "description": "Group all docker image updates",
       "groupName": "container base images",
       "matchDatasources": ["docker"]
     },
     {
+      "description": "Pin docker image digests",
+      "matchCategories": ["docker"],
+      "pinDigests": true
+    },
+    {
       "description": "Group all GitHub Actions workflow dependencies",
       "groupName": "GitHub Actions dependencies",
-      "matchManagers": ["github-actions"]
+      "matchManagers": ["github-actions"],
+      "pinDigests": true
+    },
+    {
+      "description": "Patches and digests (same tag, new build) are merged by Renovate once validation-required passed, then released; a grouped PR only if all of its updates are. Minors and majors wait for a person. platformAutomerge is off: the repository does not allow GitHub's auto-merge, Renovate merges on a later run.",
+      "matchUpdateTypes": ["patch", "digest", "pinDigest"],
+      "automerge": true
     }
   ]
 }
