@@ -15,6 +15,20 @@ defaults:
     shell: bash
 
 jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: arbitre
+
+      - name: Lint workflows
+        run: arbitre --color=always
+
   structure-test:
     name: structure-test (${{ matrix.platform }})
     runs-on: ubuntu-26.04
@@ -65,6 +79,7 @@ jobs:
   # the single check Renovate's automerge waits for (renovate.json)
   validation-required:
     needs:
+      - lint
       - structure-test
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -73,11 +88,18 @@ jobs:
     steps:
       - name: Check validation results
         run: |
+          echo "lint:           ${{ needs.lint.result }}"
           echo "structure-test: ${{ needs.structure-test.result }}"
 
-          if [[ "${{ needs.structure-test.result }}" != "success" ]]; then
-            echo "ERROR: structure-test did not succeed"
-            exit 1
-          fi
+          for job in lint structure-test; do
+            case "$job" in
+              lint) result="${{ needs.lint.result }}" ;;
+              structure-test) result="${{ needs.structure-test.result }}" ;;
+            esac
+            if [[ "$result" != "success" ]]; then
+              echo "ERROR: $job did not succeed"
+              exit 1
+            fi
+          done
 
           echo "All validation checks passed."

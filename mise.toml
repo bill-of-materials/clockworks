@@ -1,0 +1,7 @@
+# CI tools, installed with checksums from mise.lock (jdx/mise-action in CI).
+[tools]
+arbitre = "3.1.0"
+container-structure-test = "1.22.1"
+
+[settings]
+lockfile = true
